@@ -1,0 +1,8 @@
+{
+  "appId": "com.namigarden.app",
+  "appName": "Nami Garden",
+  "webDir": "../website",
+  "android": {
+    "allowMixedContent": false
+  }
+}
