@@ -1,0 +1,23 @@
+# تنظیمات محلی Firebase؛ فایل نمونه در Git باقی می‌ماند
+website/js/firebase-config.js
+
+# وابستگی‌های npm
+mobile-app/node_modules/
+
+# پروژه Android و فایل‌های تولیدشده محلی؛ با Capacitor قابل بازسازی است
+mobile-app/android/
+mobile-app/.gradle/
+mobile-app/build/
+
+# خروجی‌های بسته‌بندی و کلیدهای امضا
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# تنظیمات محلی IDE و سیستم‌عامل
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

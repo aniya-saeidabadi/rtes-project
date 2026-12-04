@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <!--
+        Nami Garden | پنل پایش گلخانه
+        HTML فقط ساختار محتوا را تعریف می‌کند.
+        ظاهر در css/style.css و منطق در js/app.js است.
+    -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123b2b">
+    <meta name="description" content="پنل فارسی پایش گلخانه هوشمند Nami Garden">
+    <title>پنل پایش گلخانه | Nami Garden</title>
+
+    <!-- فونت فارسی -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- آیکون‌ها -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- استایل پنل -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- فرم ورود کارکنان؛ نمایش آن با وضعیت احراز هویت کنترل می‌شود -->
+    <section class="login-overlay" id="login-overlay" hidden aria-labelledby="login-title">
+        <div class="login-card">
+            <div class="brand-mark" aria-hidden="true">🍊</div>
+            <p class="eyebrow">سامانه نظارت کارکنان</p>
+            <h1 id="login-title">ورود به Nami Garden</h1>
+            <p class="muted">برای مشاهده وضعیت گلخانه با حساب مجاز وارد شوید.</p>
+
+            <form id="login-form">
+                <label for="login-email">ایمیل</label>
+                <input id="login-email" type="email" autocomplete="username" required>
+
+                <label for="login-password">رمز عبور</label>
+                <input id="login-password" type="password" autocomplete="current-password" required>
+
+                <button class="button button--primary button--wide" id="login-submit" type="submit">ورود به پنل</button>
+                <p class="form-message" id="login-message" role="alert" aria-live="polite"></p>
+            </form>
+        </div>
+    </section>
+
+    <div class="app-shell">
+        <!-- نوار کناری -->
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="#dashboard" aria-label="داشبورد Nami Garden">
+                <span class="brand__symbol" aria-hidden="true">🍊</span>
+                <span class="brand__copy">
+                    <strong>Nami Garden</strong>
+                    <small>سامانه پایش گلخانه</small>
+                </span>
+            </a>
+
+            <nav class="navigation" aria-label="منوی اصلی">
+                <a class="nav-link nav-link--active" href="#dashboard"><i class="fa-solid fa-gauge-high"></i><span>داشبورد</span></a>
+                <a class="nav-link" href="#sensors"><i class="fa-solid fa-tower-broadcast"></i><span>سنسورها</span></a>
+                <a class="nav-link" href="#equipment"><i class="fa-solid fa-gears"></i><span>تجهیزات</span></a>
+                <a class="nav-link" href="#events"><i class="fa-solid fa-bell"></i><span>رویدادها</span><b id="alert-count">۰</b></a>
+                <a class="nav-link" href="#weather"><i class="fa-solid fa-cloud-sun"></i><span>آب‌وهوای تهران</span></a>
+                <a class="nav-link" href="#assistant"><i class="fa-solid fa-wand-magic-sparkles"></i><span>دستیار هوشمند</span></a>
+            </nav>
+
+            <div class="sidebar-status">
+                <span class="status-dot" id="connection-dot"></span>
+                <div>
+                    <small>وضعیت ارتباط</small>
+                    <strong id="connection-status">در انتظار ورود</strong>
+                </div>
+            </div>
+        </aside>
+
+        <!-- محتوای اصلی -->
+        <main class="main-content" id="dashboard">
+            <header class="topbar">
+                <div class="topbar__title">
+                    <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-label="باز و بسته کردن منو" aria-expanded="false">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <p class="eyebrow">سامانه نظارت کارکنان</p>
+                        <h1>داشبورد پایش گلخانه</h1>
+                    </div>
+                </div>
+
+                <div class="topbar__meta">
+                    <div class="clock">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="current-date">—</span>
+                        <b id="current-time">—</b>
+                    </div>
+                    <div class="user-chip">
+                        <span class="user-chip__avatar"><i class="fa-solid fa-user"></i></span>
+                        <span id="staff-email">کاربر مهمان</span>
+                    </div>
+                    <button class="button button--quiet" id="logout-button" type="button" hidden>خروج</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- کارت‌های سنسور -->
+                <section class="section-block" id="sensors">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">نمای کلی محیط</p>
+                            <h2>وضعیت فعلی گلخانه</h2>
+                        </div>
+                        <span class="live-badge"><span class="live-pulse"></span><span id="data-state">منتظر داده</span></span>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <article class="metric-card metric-card--temperature">
+                            <div class="metric-card__heading"><span class="metric-icon"><i class="fa-solid fa-temperature-half"></i></span><span>دمای داخل گلخانه</span></div>
+                            <div class="metric-value"><strong id="temperature-value">—</strong><small>°C</small></div>
+                            <div class="metric-footer"><span id="temperature-status" class="status-pill status-pill--unknown">نامشخص</span><small>سنسور دما</small></div>
+                        </article>
+
+                        <article class="metric-card metric-card--humidity">
+                            <div class="metric-card__heading"><span class="metric-icon"><i class="fa-solid fa-droplet"></i></span><span>رطوبت هوای داخل</span></div>
+                            <div class="metric-value"><strong id="air-humidity-value">—</strong><small>٪</small></div>
+                            <div class="metric-footer"><span id="air-humidity-status" class="status-pill status-pill--unknown">نامشخص</span><small>رطوبت نسبی</small></div>
+                        </article>
+
+                        <article class="metric-card metric-card--soil">
+                            <div class="metric-card__heading"><span class="metric-icon"><i class="fa-solid fa-seedling"></i></span><span>رطوبت خاک</span></div>
+                            <div class="metric-value"><strong id="soil-moisture-value">—</strong><small>٪</small></div>
+                            <div class="metric-footer"><span id="soil-moisture-status" class="status-pill status-pill--unknown">نامشخص</span><small>خاک</small></div>
+                        </article>
+
+                        <article class="metric-card metric-card--light">
+                            <div class="metric-card__heading"><span class="metric-icon"><i class="fa-solid fa-sun"></i></span><span>شدت نور</span></div>
+                            <div class="metric-value"><strong id="light-value">—</strong><small>ADC</small></div>
+                            <div class="metric-footer"><span id="light-status" class="status-pill status-pill--unknown">نامشخص</span><small>مقدار ورودی</small></div>
+                        </article>
+                    </div>
+                    <p class="last-update" id="last-update">هنوز داده‌ای از کنترل‌کننده دریافت نشده است.</p>
+                </section>
+
+                <!-- آب‌وهوای تهران از منبع مستقل -->
+                <section class="weather-panel" id="weather">
+                    <div class="weather-panel__main">
+                        <p class="eyebrow">داده مستقل هواشناسی</p>
+                        <h2>آب‌وهوای تهران</h2>
+                        <div class="weather-temperature"><strong id="weather-temperature">—</strong><span>°C</span></div>
+                        <p id="weather-description">در حال دریافت اطلاعات...</p>
+                    </div>
+                    <div class="weather-panel__details">
+                        <div><i class="fa-solid fa-droplet"></i><span>رطوبت</span><strong id="weather-humidity">—</strong></div>
+                        <div><i class="fa-solid fa-wind"></i><span>سرعت باد</span><strong id="weather-wind">—</strong></div>
+                        <div><i class="fa-solid fa-cloud-rain"></i><span>بارش</span><strong id="weather-rain">—</strong></div>
+                        <small id="weather-updated">منبع: Open-Meteo</small>
+                    </div>
+                </section>
+
+                <!-- نمودار و جایگاه تصویر گلخانه -->
+                <section class="content-grid">
+                    <article class="panel" id="reports">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">روند اندازه‌گیری</p><h2>تغییرات دما و رطوبت</h2></div>
+                            <i class="fa-solid fa-chart-line panel-heading__icon"></i>
+                        </div>
+                        <div class="chart-container"><canvas id="environment-chart" aria-label="نمودار دما و رطوبت" role="img"></canvas></div>
+                        <p class="panel-note">نقاط نمودار از زمان بازبودن پنل و دریافت داده جدید ثبت می‌شوند؛ تاریخچه بلندمدت هنوز ذخیره نمی‌شود.</p>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">نمای تصویری</p><h2>نمای گلخانه</h2></div>
+                            <span class="subtle-tag">جایگاه تصویر</span>
+                        </div>
+                        <!--
+                            برای تصویر ثابت، فایل خود را در assets/greenhouse.jpg قرار دهید.
+                            این کادر به‌تنهایی پخش زنده دوربین نیست.
+                        -->
+                        <div class="greenhouse-placeholder">
+                            <i class="fa-solid fa-leaf"></i>
+                            <strong>Nami Garden</strong>
+                            <span>تصویر گلخانه در این بخش قرار می‌گیرد</span>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- وضعیت تجهیزات و رویدادها -->
+                <section class="content-grid content-grid--bottom">
+                    <article class="panel" id="equipment">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">خروجی‌های کنترل‌کننده</p><h2>وضعیت تجهیزات</h2></div>
+                            <i class="fa-solid fa-gears panel-heading__icon"></i>
+                        </div>
+                        <div class="equipment-list">
+                            <div class="equipment-item">
+                                <span class="equipment-icon"><i class="fa-solid fa-fan"></i></span>
+                                <span class="equipment-copy"><strong>فن تهویه</strong><small>خروجی کنترل فن</small></span>
+                                <b id="fan-status" class="status-pill status-pill--unknown">نامشخص</b>
+                            </div>
+                            <div class="equipment-item">
+                                <span class="equipment-icon"><i class="fa-solid fa-droplet"></i></span>
+                                <span class="equipment-copy"><strong>پمپ آبیاری</strong><small>خروجی کنترل پمپ</small></span>
+                                <b id="pump-status" class="status-pill status-pill--unknown">نامشخص</b>
+                            </div>
+                            <div class="equipment-item">
+                                <span class="equipment-icon"><i class="fa-solid fa-lightbulb"></i></span>
+                                <span class="equipment-copy"><strong>چراغ رشد</strong><small>خروجی روشنایی</small></span>
+                                <b id="grow-light-status" class="status-pill status-pill--unknown">نامشخص</b>
+                            </div>
+                        </div>
+                        <p class="panel-note">این پنل فقط وضعیت خروجی‌ها را نمایش می‌دهد و فرمان کنترلی ارسال نمی‌کند.</p>
+                    </article>
+
+                    <article class="panel" id="events">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">تغییرات مشاهده‌شده</p><h2>آخرین رویدادها</h2></div>
+                            <i class="fa-solid fa-bell panel-heading__icon panel-heading__icon--orange"></i>
+                        </div>
+                        <ul class="event-list" id="event-list">
+                            <li class="empty-state">پس از دریافت داده و تشخیص تغییر، رویدادها اینجا نمایش داده می‌شوند.</li>
+                        </ul>
+                        <p class="panel-note">رویدادهای فعلی فقط در نشست باز مرورگر نگهداری می‌شوند.</p>
+                    </article>
+                </section>
+
+                <!-- رابط دستیار؛ پاسخ واقعی نیازمند Backend است -->
+                <section class="panel assistant-panel" id="assistant">
+                    <div class="panel-heading">
+                        <div><p class="eyebrow">راهنمای کارکنان</p><h2>دستیار هوشمند Gemini</h2></div>
+                        <i class="fa-solid fa-wand-magic-sparkles panel-heading__icon panel-heading__icon--orange"></i>
+                    </div>
+                    <div class="assistant-placeholder">
+                        <span class="assistant-avatar"><i class="fa-solid fa-sparkles"></i></span>
+                        <div>
+                            <strong>دستیار گلخانه</strong>
+                            <p>رابط کاربری آماده است؛ برای فعال‌سازی پاسخ‌گویی باید Backend امن و اتصال Gemini راه‌اندازی شود.</p>
+                        </div>
+                    </div>
+                    <form class="assistant-form" id="assistant-form">
+                        <input type="text" placeholder="اتصال دستیار هنوز فعال نشده است" disabled aria-label="پرسش از دستیار">
+                        <button type="button" disabled aria-label="ارسال پرسش"><i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </section>
+
+                <footer class="page-footer">
+                    <span>© Nami Garden</span>
+                    <span>سامانه پایش هوشمند گلخانه</span>
+                    <span>نسخه وب و اندروید</span>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- کتابخانه نمودار -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+    <!-- منطق اصلی پنل -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
